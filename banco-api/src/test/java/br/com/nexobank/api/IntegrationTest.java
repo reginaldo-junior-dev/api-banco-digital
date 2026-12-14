@@ -27,7 +27,7 @@ import com.jayway.jsonpath.JsonPath;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, RelogioTestConfiguration.class })
 @TestPropertySource(properties = {
 		"nexo.jwt.secret=" + IntegrationTest.JWT_SECRET,
 		"nexo.admin.email=" + IntegrationTest.ADMIN_EMAIL,
@@ -42,6 +42,9 @@ public abstract class IntegrationTest {
 
 	@Autowired
 	protected MockMvc mockMvc;
+
+	@Autowired
+	protected RelogioDeTeste relogio;
 
 	/** Cadastra um cliente novo (com conta) e faz login. */
 	protected Cliente novoCliente(String nome) throws Exception {
@@ -66,6 +69,33 @@ public abstract class IntegrationTest {
 				.header("Idempotency-Key", UUID.randomUUID().toString())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{ \"valor\": " + valor + " }"));
+	}
+
+	/** Cria a chave EMAIL do cliente e devolve o valor dela. */
+	protected String criarChaveEmail(Cliente cliente) throws Exception {
+		mockMvc.perform(post("/api/v1/chaves-pix").header(HttpHeaders.AUTHORIZATION, cliente.bearer())
+				.contentType(MediaType.APPLICATION_JSON).content("{ \"tipo\": \"EMAIL\" }"))
+				.andExpect(status().isCreated());
+		return cliente.email();
+	}
+
+	/** Pix com uma Idempotency-Key nova. */
+	protected ResultActions pix(Cliente origem, String chaveDestino, String valor) throws Exception {
+		return mockMvc.perform(post("/api/v1/transferencias/pix")
+				.header(HttpHeaders.AUTHORIZATION, origem.bearer())
+				.header("Idempotency-Key", UUID.randomUUID().toString())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{ \"chaveDestino\": \"" + chaveDestino + "\", \"valor\": " + valor + " }"));
+	}
+
+	/** Novo login do cliente: necessário quando o relógio de teste anda mais que a validade do token. */
+	protected Cliente renovarToken(Cliente cliente) throws Exception {
+		String login = mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content(loginJson(cliente.email(), SENHA_PADRAO)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+		return new Cliente(cliente.usuarioId(), cliente.nome(), cliente.cpf(), cliente.email(),
+				cliente.numeroConta(), "Bearer " + JsonPath.read(login, "$.token"));
 	}
 
 	protected record Cliente(UUID usuarioId, String nome, String cpf, String email, String numeroConta,
