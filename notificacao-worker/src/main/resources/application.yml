@@ -15,9 +15,24 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:nexo}
     password: ${RABBITMQ_PASSWORD:}
+    listener:
+      simple:
+        # Esgotadas as tentativas, a mensagem é rejeitada sem requeue e vai para a DLQ.
+        default-requeue-rejected: false
+        retry:
+          # 1 execução + 3 retentativas, esperando 1s, 2s e 4s.
+          enabled: true
+          max-attempts: 4
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 4s
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+
+nexo:
+  notificacao:
+    envio-email: true
 
 management:
   endpoints:
