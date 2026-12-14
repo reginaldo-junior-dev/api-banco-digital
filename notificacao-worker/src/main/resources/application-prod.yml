@@ -1,0 +1,29 @@
+# Perfil da demonstração pública (Render + Neon + CloudAMQP). Ativado com SPRING_PROFILES_ACTIVE=prod.
+# Passo a passo das variáveis em docs/DEPLOY.md.
+
+server:
+  # A Render informa a porta pela variável PORT.
+  port: ${PORT:8081}
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    # Formato JDBC: jdbc:postgresql://<host>/notificacao?user=<usuario>&password=<senha>&sslmode=require
+    url: ${DATABASE_URL}
+    hikari:
+      # Limite de conexões do plano gratuito do Neon.
+      maximum-pool-size: 5
+  rabbitmq:
+    # URI amqps:// do CloudAMQP (a mesma da banco-api).
+    addresses: ${RABBITMQ_URL}
+
+nexo:
+  notificacao:
+    # Valor fixo da demonstração: sem e-mails reais, a notificação só é gravada e registrada no log.
+    envio-email: false
+
+management:
+  health:
+    mail:
+      # Sem servidor SMTP na demonstração: o health de e-mail ficaria DOWN e a Render derrubaria o serviço.
+      enabled: false

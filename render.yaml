@@ -1,0 +1,47 @@
+# Blueprint da demonstração pública na Render (seção 16). Passo a passo em docs/DEPLOY.md.
+# Variáveis com "sync: false" não têm valor aqui: são pedidas no painel da Render ao criar o Blueprint.
+services:
+  - type: web
+    name: nexo-banco-api
+    runtime: docker
+    rootDir: banco-api
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    # Publica só depois que a CI (GitHub Actions) passar.
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: DEMO_SENHA
+        sync: false
+
+  - type: web
+    name: nexo-notificacao-worker
+    runtime: docker
+    rootDir: notificacao-worker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false

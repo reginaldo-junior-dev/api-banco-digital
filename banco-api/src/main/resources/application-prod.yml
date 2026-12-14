@@ -1,0 +1,26 @@
+# Perfil da demonstração pública (Render + Neon + CloudAMQP). Ativado com SPRING_PROFILES_ACTIVE=prod.
+# Passo a passo das variáveis em docs/DEPLOY.md.
+
+server:
+  # A Render informa a porta pela variável PORT.
+  port: ${PORT:8080}
+  # Atrás do proxy da Render: o Swagger passa a montar as URLs com https.
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    # Formato JDBC: jdbc:postgresql://<host>/banco?user=<usuario>&password=<senha>&sslmode=require
+    url: ${DATABASE_URL}
+    hikari:
+      # Limite de conexões do plano gratuito do Neon.
+      maximum-pool-size: 5
+  rabbitmq:
+    # URI amqps:// do CloudAMQP (já traz usuário, senha, host e vhost; amqps liga o TLS).
+    addresses: ${RABBITMQ_URL}
+
+nexo:
+  # Valores fixos da demonstração (não dependem de variável).
+  ia:
+    habilitada: false
+  demo:
+    habilitado: true
