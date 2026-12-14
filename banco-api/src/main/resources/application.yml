@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: banco-api
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/banco
+    username: ${POSTGRES_USER:nexo}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:nexo}
+    password: ${RABBITMQ_PASSWORD:}
+  ai:
+    model:
+      # Desligado até a Fase 5 (categorização com IA).
+      chat: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
