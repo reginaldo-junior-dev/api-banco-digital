@@ -17,12 +17,33 @@ spring:
     password: ${RABBITMQ_PASSWORD:}
     # Publisher confirms: o OutboxPublisher só marca o evento como publicado quando o broker confirma.
     publisher-confirm-type: correlated
+    listener:
+      simple:
+        # Esgotadas as tentativas, a mensagem é rejeitada sem requeue e vai para a DLQ.
+        default-requeue-rejected: false
+        retry:
+          # 1 execução + 3 retentativas, esperando 1s, 2s e 4s.
+          enabled: true
+          max-attempts: 4
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 4s
   ai:
     model:
-      # Desligado até a Fase 5 (categorização com IA).
-      chat: none
+      chat: anthropic
+    anthropic:
+      # Sem ANTHROPIC_API_KEY, o valor abaixo é só um marcador para a aplicação subir (não é segredo).
+      # Ele nunca é usado: com nexo.ia.habilitada=false nenhuma chamada é feita à Anthropic.
+      api-key: ${ANTHROPIC_API_KEY:nao-configurada}
+      chat:
+        options:
+          model: claude-haiku-4-5
 
 nexo:
+  ia:
+    habilitada: ${NEXO_IA_HABILITADA:false}
+    # Com habilitada=true, a chave é obrigatória (a aplicação não sobe sem ela).
+    chave: ${ANTHROPIC_API_KEY:}
   jwt:
     secret: ${JWT_SECRET:}
   admin:

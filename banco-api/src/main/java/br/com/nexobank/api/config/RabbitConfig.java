@@ -75,9 +75,15 @@ public class RabbitConfig {
 		return BindingBuilder.bind(filaCategorizacaoDlq()).to(exchangeDlx()).with(FILA_CATEGORIZACAO);
 	}
 
+	/**
+	 * Converte pelo tipo do parâmetro do listener: o payload é publicado como está (vindo da outbox), sem
+	 * cabeçalho com o nome da classe.
+	 */
 	@Bean
 	MessageConverter messageConverter() {
-		return new JacksonJsonMessageConverter();
+		JacksonJsonMessageConverter conversor = new JacksonJsonMessageConverter();
+		conversor.setAlwaysConvertToInferredType(true);
+		return conversor;
 	}
 
 	private static Queue filaComDlq(String nome) {
