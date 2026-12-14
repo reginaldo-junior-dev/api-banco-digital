@@ -676,6 +676,10 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | PATCH de categoria: RECEITA, SAQUE ou valor desconhecido → 400 `DADOS_INVALIDOS`; saque (DEBITO) pode ser recategorizado (Fase 5) |
 | 2026-12-14 | Resumo: `saidasPorCategoria` ordenada pelo total (maior primeiro; empate pelo nome); `percentual` com `HALF_UP`; mês sem lançamentos não grava cache; cache reaproveitado quando `gerado_em > max(atualizado_em)` (Fase 5) |
 | 2026-12-14 | `CategorizadorPorRegra`: compara palavras inteiras, ignorando maiúsculas e acentos; categorias testadas em ordem fixa (a primeira com palavra conhecida vence) (Fase 5) |
+| 2026-12-14 | `GET /admin/contas`: `status` opcional (sem ele, todas; inválido → 400); ordem da conta mais recente para a mais antiga; mesma paginação do extrato (Fase 6) |
+| 2026-12-14 | `PATCH /admin/contas/{id}/bloqueio`: `bloqueada` obrigatório; para bloquear, `motivo` obrigatório e não vazio (até 200 caracteres); ao desbloquear, o motivo enviado é ignorado e gravado como nulo; resposta igual ao item da listagem (Fase 6) |
+| 2026-12-14 | O bloqueio pelo admin lê a conta com `FOR UPDATE`, para não sobrescrever um saldo alterado por uma operação simultânea (Fase 6) |
+| 2026-12-14 | No Swagger, cadastro e login aparecem sem exigência de token; os DTOs de requisição trazem exemplos realistas (Fase 6) |
 
 ---
 
