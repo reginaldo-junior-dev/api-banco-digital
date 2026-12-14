@@ -1,0 +1,2 @@
+CREATE DATABASE banco;
+CREATE DATABASE notificacao;
