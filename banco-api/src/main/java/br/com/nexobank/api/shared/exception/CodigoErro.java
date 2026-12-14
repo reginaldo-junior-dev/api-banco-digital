@@ -5,11 +5,20 @@ import org.springframework.http.HttpStatus;
 public enum CodigoErro {
 
 	DADOS_INVALIDOS(HttpStatus.BAD_REQUEST, "Dados inválidos"),
+	IDEMPOTENCY_KEY_INVALIDA(HttpStatus.BAD_REQUEST, "Idempotency-Key inválida"),
 	NAO_AUTENTICADO(HttpStatus.UNAUTHORIZED, "Não autenticado"),
 	CREDENCIAIS_INVALIDAS(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"),
 	ACESSO_NEGADO(HttpStatus.FORBIDDEN, "Acesso negado"),
+	RECURSO_NAO_ENCONTRADO(HttpStatus.NOT_FOUND, "Recurso não encontrado"),
+	CHAVE_PIX_NAO_ENCONTRADA(HttpStatus.NOT_FOUND, "Chave Pix não encontrada"),
 	EMAIL_JA_CADASTRADO(HttpStatus.CONFLICT, "E-mail já cadastrado"),
 	CPF_JA_CADASTRADO(HttpStatus.CONFLICT, "CPF já cadastrado"),
+	CHAVE_PIX_JA_CADASTRADA(HttpStatus.CONFLICT, "Chave Pix já cadastrada"),
+	LIMITE_CHAVES_ATINGIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite de chaves atingido"),
+	SALDO_INSUFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Saldo insuficiente"),
+	LIMITE_POR_OPERACAO_EXCEDIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite por operação excedido"),
+	CONTA_BLOQUEADA(HttpStatus.UNPROCESSABLE_CONTENT, "Conta bloqueada"),
+	IDEMPOTENCY_KEY_REUTILIZADA(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency-Key reutilizada"),
 	ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno");
 
 	private final HttpStatus status;

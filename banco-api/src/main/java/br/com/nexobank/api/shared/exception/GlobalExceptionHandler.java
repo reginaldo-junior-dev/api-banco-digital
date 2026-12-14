@@ -87,6 +87,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return resposta(ex.getCodigo(), ex.getMessage());
 	}
 
+	@ExceptionHandler(DadosInvalidosException.class)
+	public ResponseEntity<Object> handleDadosInvalidos(DadosInvalidosException ex) {
+		return dadosInvalidos(ex.getMessage(), ex.getCampos());
+	}
+
 	@ExceptionHandler(AuthenticationException.class)
 	public ResponseEntity<Object> handleNaoAutenticado(AuthenticationException ex) {
 		return resposta(CodigoErro.NAO_AUTENTICADO, "É necessário um token válido para acessar este recurso.");
