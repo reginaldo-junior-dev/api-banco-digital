@@ -19,6 +19,14 @@ public interface ContaRepository extends JpaRepository<Conta, UUID> {
 	@Query("select c from Conta c where c.usuario.id = :usuarioId")
 	Optional<Conta> findComLockByUsuarioId(UUID usuarioId);
 
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select c from Conta c where c.id = :id")
+	Optional<Conta> findComLockById(UUID id);
+
+	/** Só o id, sem carregar a entidade (ver ContaService.travarEmOrdem). */
+	@Query("select c.id from Conta c where c.usuario.id = :usuarioId")
+	Optional<UUID> findIdByUsuarioId(UUID usuarioId);
+
 	boolean existsByNumero(String numero);
 
 }

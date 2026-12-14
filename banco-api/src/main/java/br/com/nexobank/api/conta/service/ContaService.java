@@ -4,7 +4,12 @@ import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,6 +66,35 @@ public class ContaService {
 	public Conta buscarDoUsuarioComLock(UUID usuarioId) {
 		return contaRepository.findComLockByUsuarioId(usuarioId)
 				.orElseThrow(ContaService::contaNaoEncontrada);
+	}
+
+	@Transactional(readOnly = true)
+	public UUID buscarIdDoUsuario(UUID usuarioId) {
+		return contaRepository.findIdByUsuarioId(usuarioId)
+				.orElseThrow(ContaService::contaNaoEncontrada);
+	}
+
+	/**
+	 * Trava as duas contas (SELECT ... FOR UPDATE) sempre em ordem crescente de id, independentemente de quem é
+	 * origem ou destino. Se A→B trava A e depois B, e B→A também trava A e depois B, uma espera a outra em vez de
+	 * cada uma segurar uma conta e esperar a outra (deadlock).
+	 *
+	 * <p>A ordem compara os UUIDs como texto hexadecimal, que é a ordem do tipo uuid do Postgres
+	 * ({@link UUID#compareTo} compara com sinal e daria outra ordem).
+	 *
+	 * <p>As contas não podem ter sido carregadas antes nesta transação: o Hibernate devolveria o objeto já em
+	 * memória, com saldo possivelmente desatualizado, em vez do lido depois do lock.
+	 */
+	@Transactional
+	public Map<UUID, Conta> travarEmOrdem(UUID umaConta, UUID outraConta) {
+		List<UUID> ordem = Stream.of(umaConta, outraConta)
+				.sorted(Comparator.comparing(UUID::toString))
+				.toList();
+		Map<UUID, Conta> travadas = new HashMap<>();
+		for (UUID id : ordem) {
+			travadas.put(id, contaRepository.findComLockById(id).orElseThrow(ContaService::contaNaoEncontrada));
+		}
+		return travadas;
 	}
 
 	private static RecursoNaoEncontradoException contaNaoEncontrada() {

@@ -1,5 +1,6 @@
 package br.com.nexobank.api.transacao.repository;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -26,5 +27,14 @@ public interface LancamentoRepository extends JpaRepository<Lancamento, UUID> {
 	Page<Lancamento> buscarExtrato(UUID contaId, OffsetDateTime de, OffsetDateTime ate, Pageable pageable);
 
 	List<Lancamento> findByContaId(UUID contaId);
+
+	/** Soma dos Pix enviados pela conta no período [de, ate) — base do limite diário. */
+	@Query("""
+			select coalesce(sum(l.valor), 0) from Lancamento l
+			where l.conta.id = :contaId
+			  and l.tipoMovimento = br.com.nexobank.api.transacao.model.TipoMovimento.PIX_ENVIADO
+			  and l.criadoEm >= :de and l.criadoEm < :ate
+			""")
+	BigDecimal somarPixEnviados(UUID contaId, OffsetDateTime de, OffsetDateTime ate);
 
 }

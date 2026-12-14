@@ -17,7 +17,11 @@ public enum CodigoErro {
 	LIMITE_CHAVES_ATINGIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite de chaves atingido"),
 	SALDO_INSUFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Saldo insuficiente"),
 	LIMITE_POR_OPERACAO_EXCEDIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite por operação excedido"),
+	LIMITE_NOTURNO_EXCEDIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite noturno excedido"),
+	LIMITE_DIARIO_EXCEDIDO(HttpStatus.UNPROCESSABLE_CONTENT, "Limite diário excedido"),
 	CONTA_BLOQUEADA(HttpStatus.UNPROCESSABLE_CONTENT, "Conta bloqueada"),
+	CONTA_DESTINO_INDISPONIVEL(HttpStatus.UNPROCESSABLE_CONTENT, "Conta de destino indisponível"),
+	TRANSFERENCIA_PARA_PROPRIA_CONTA(HttpStatus.UNPROCESSABLE_CONTENT, "Transferência para a própria conta"),
 	IDEMPOTENCY_KEY_REUTILIZADA(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency-Key reutilizada"),
 	ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno");
 
