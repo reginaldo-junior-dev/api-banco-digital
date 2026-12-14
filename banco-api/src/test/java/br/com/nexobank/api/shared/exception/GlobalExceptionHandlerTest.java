@@ -1,4 +1,4 @@
-package br.com.nexobank.api.shared.erro;
+package br.com.nexobank.api.shared.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
