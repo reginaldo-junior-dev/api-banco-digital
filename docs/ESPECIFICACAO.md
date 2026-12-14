@@ -64,8 +64,8 @@ api-banco-digital/
 │   ├── pom.xml
 │   └── src/main/java/br/com/nexobank/api/
 │       ├── NexoBankApiApplication.java
-│       ├── config/           (Security, RabbitMQ, OpenAPI, Jackson, Clock)
-│       ├── shared/           (erros/ProblemDetail, Idempotência, Outbox, utilitários)
+│       ├── config/           (Security, RabbitMQ, OpenAPI, Jackson, Clock, properties; sem subpacotes)
+│       ├── shared/           (exception, idempotencia, outbox, util)
 │       ├── usuario/
 │       ├── auth/
 │       ├── conta/
@@ -83,7 +83,33 @@ api-banco-digital/
         └── notificacao/
 ```
 
-Organização **por funcionalidade**. Dentro de cada pacote: `Controller`, `Service`, `Repository`, entidade e um subpacote `dto`.
+Organização **por funcionalidade**. Dentro de cada pacote de funcionalidade, as classes ficam em **subpacotes por tipo**, criando só os que tiverem arquivos:
+
+| Subpacote | Conteúdo |
+|---|---|
+| `controller` | controllers REST |
+| `service` | regras de negócio (e componentes de inicialização da funcionalidade) |
+| `repository` | repositórios Spring Data |
+| `model` | entidades JPA e enums |
+| `dto` | records de requisição e resposta |
+| `exception` | exceções de negócio da funcionalidade |
+
+Classes compartilhadas ficam em `shared/`, também com subpacotes:
+- `shared/exception`: exceção base de negócio, handler global (`ProblemDetail`) e catálogo de códigos;
+- `shared/idempotencia`;
+- `shared/outbox`;
+- `shared/util`: utilitários e validadores reutilizáveis.
+
+`config/` fica **sem subpacotes**: configurações, classes `@ConfigurationProperties` e o filtro JWT do Spring Security.
+
+Exemplo:
+```
+usuario/
+├── model/        Usuario, Perfil
+├── repository/   UsuarioRepository
+├── service/      UsuarioService, AdminInicializador
+└── exception/    EmailJaCadastradoException, CpfJaCadastradoException
+```
 
 **Idioma:** nomes de domínio em português (`Conta`, `Transacao`, `saldo`), sufixos técnicos em inglês (`ContaController`, `ContaService`, `ContaRepository`). Mensagens de erro em português.
 
@@ -223,7 +249,7 @@ Todos com prefixo `/api/v1`. "Autenticado" significa um header `Authorization: B
 ```json
 { "nome": "...", "cpf": "12345678909", "email": "...", "senha": "..." }
 ```
-- Senha: mínimo 8 caracteres, com pelo menos 1 letra e 1 número.
+- Senha: mínimo 8 caracteres, com pelo menos 1 letra e 1 número, e no máximo 72 bytes em UTF-8 (limite do BCrypt). Acima disso → 400 `DADOS_INVALIDOS` com a mensagem "A senha deve ter no máximo 72 caracteres".
 - CPF aceita com ou sem máscara. É normalizado para só dígitos e validado.
 - Cria o usuário com perfil `CLIENTE` e a conta `ATIVA` com saldo 0, **na mesma transação**.
 - Resposta: `{ usuarioId, nome, email, conta: { agencia, numero } }`.
@@ -609,6 +635,12 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | Data | Decisão |
 |---|---|
 | 2026-12-14 | Versões: Spring Boot 4.2.0 / Spring AI 2.1.0 (Fase 0) |
+| 2026-12-14 | Senha limitada a 72 bytes em UTF-8 (limite do BCrypt): no cadastro → 400 `DADOS_INVALIDOS`; no login, senha acima do limite → 401 `CREDENCIAIS_INVALIDAS` (Fase 1) |
+| 2026-12-14 | Admin criado com nome "Administrador" e CPF nulo (a coluna `cpf` é nullable; o cadastro de clientes continua exigindo CPF) (Fase 1) |
+| 2026-12-14 | A banco-api não sobe sem `ADMIN_EMAIL` e `ADMIN_SENHA` definidos (Fase 1) |
+| 2026-12-14 | Na Fase 1 a resposta do cadastro traz `conta: null`; a Fase 2 passa a preenchê-la (Fase 1) |
+| 2026-12-14 | Pacotes reorganizados em subpacotes por tipo dentro de cada funcionalidade (`controller`, `service`, `repository`, `model`, `dto`, `exception`, só os que tiverem arquivos); `shared/` com `exception`, `idempotencia`, `outbox` e `util`; `config/` sem subpacotes, recebendo as classes `@ConfigurationProperties` e o filtro JWT; validadores em `shared/util`; inicializador do admin em `usuario/service` (seção 3) (Fase 1) |
+| 2026-12-14 | Rota /error liberada na SecurityConfig para que erros não tratados não virem 401 (Fase 1) |
 
 ---
 
