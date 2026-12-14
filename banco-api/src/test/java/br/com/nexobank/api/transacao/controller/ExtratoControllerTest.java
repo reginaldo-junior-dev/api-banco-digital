@@ -41,8 +41,6 @@ class ExtratoControllerTest extends IntegrationTest {
 				.andExpect(jsonPath("$.conteudo[0].tipoMovimento").value("DEPOSITO"))
 				.andExpect(jsonPath("$.conteudo[0].transacaoId").isNotEmpty())
 				.andExpect(jsonPath("$.conteudo[0].contraparte").value(nullValue()))
-				.andExpect(jsonPath("$.conteudo[0].categoria").value(nullValue()))
-				.andExpect(jsonPath("$.conteudo[0].categoriaOrigem").value(nullValue()))
 				.andExpect(jsonPath("$.pagina").value(0))
 				.andExpect(jsonPath("$.tamanho").value(20))
 				.andExpect(jsonPath("$.totalElementos").value(3))

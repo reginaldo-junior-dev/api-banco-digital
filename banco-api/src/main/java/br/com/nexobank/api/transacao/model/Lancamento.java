@@ -20,7 +20,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Linha do extrato. A categoria só é preenchida a partir da Fase 5 (categorização).
+ * Linha do extrato. A categoria é preenchida de forma assíncrona pelo consumer de categorização, ou pelo usuário.
+ * {@code atualizadoEm} muda sempre que a categoria muda (é a base do cache do resumo mensal).
  */
 @Entity
 @Table(name = "lancamento")
@@ -54,11 +55,14 @@ public class Lancamento {
 	@Column(name = "saldo_apos", nullable = false, precision = 15, scale = 2)
 	private BigDecimal saldoApos;
 
+	/** Nula até ser categorizado (seção 8.3). */
+	@Enumerated(EnumType.STRING)
 	@Column(length = 25)
-	private String categoria;
+	private Categoria categoria;
 
+	@Enumerated(EnumType.STRING)
 	@Column(name = "categoria_origem", length = 10)
-	private String categoriaOrigem;
+	private CategoriaOrigem categoriaOrigem;
 
 	@Column(name = "criado_em", nullable = false)
 	private OffsetDateTime criadoEm;

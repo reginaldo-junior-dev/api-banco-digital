@@ -61,7 +61,6 @@ class OperacaoControllerTest extends IntegrationTest {
 			assertThat(l.getTipoMovimento()).isEqualTo(TipoMovimento.DEPOSITO);
 			assertThat(l.getValor()).isEqualByComparingTo("150.00");
 			assertThat(l.getSaldoApos()).isEqualByComparingTo("150.00");
-			assertThat(l.getCategoria()).isNull();
 		});
 	}
 

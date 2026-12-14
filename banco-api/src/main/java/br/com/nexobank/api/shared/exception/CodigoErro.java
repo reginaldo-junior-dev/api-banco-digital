@@ -22,6 +22,7 @@ public enum CodigoErro {
 	CONTA_BLOQUEADA(HttpStatus.UNPROCESSABLE_CONTENT, "Conta bloqueada"),
 	CONTA_DESTINO_INDISPONIVEL(HttpStatus.UNPROCESSABLE_CONTENT, "Conta de destino indisponível"),
 	TRANSFERENCIA_PARA_PROPRIA_CONTA(HttpStatus.UNPROCESSABLE_CONTENT, "Transferência para a própria conta"),
+	CATEGORIA_NAO_EDITAVEL(HttpStatus.UNPROCESSABLE_CONTENT, "Categoria não editável"),
 	IDEMPOTENCY_KEY_REUTILIZADA(HttpStatus.UNPROCESSABLE_CONTENT, "Idempotency-Key reutilizada"),
 	ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno");
 

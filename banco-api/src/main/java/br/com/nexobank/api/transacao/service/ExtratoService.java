@@ -13,11 +13,16 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.nexobank.api.conta.model.Conta;
 import br.com.nexobank.api.conta.service.ContaService;
 import br.com.nexobank.api.shared.exception.DadosInvalidosException;
+import br.com.nexobank.api.shared.exception.RecursoNaoEncontradoException;
 import br.com.nexobank.api.shared.util.FusoHorario;
 import br.com.nexobank.api.shared.util.Mascaras;
 import br.com.nexobank.api.shared.util.PaginaResponse;
 import br.com.nexobank.api.transacao.dto.LancamentoExtratoResponse;
+import br.com.nexobank.api.transacao.exception.CategoriaNaoEditavelException;
+import br.com.nexobank.api.transacao.model.Categoria;
+import br.com.nexobank.api.transacao.model.CategoriaOrigem;
 import br.com.nexobank.api.transacao.model.Lancamento;
+import br.com.nexobank.api.transacao.model.TipoLancamento;
 import br.com.nexobank.api.transacao.model.Transacao;
 import br.com.nexobank.api.transacao.repository.LancamentoRepository;
 
@@ -35,6 +40,28 @@ public class ExtratoService {
 		this.contaService = contaService;
 		this.lancamentoRepository = lancamentoRepository;
 		this.clock = clock;
+	}
+
+	/**
+	 * O usuário recategoriza um lançamento DEBITO da própria conta (origem USUARIO). Essa categoria nunca mais é
+	 * sobrescrita pela categorização automática, e {@code atualizado_em} muda (invalida o cache do resumo).
+	 */
+	@Transactional
+	public LancamentoExtratoResponse alterarCategoria(UUID usuarioId, UUID lancamentoId, Categoria categoria) {
+		if (!categoria.atribuivel()) {
+			throw new DadosInvalidosException("categoria",
+					"Categoria não permitida. Use uma destas: " + Categoria.atribuiveis());
+		}
+		UUID contaId = contaService.buscarIdDoUsuario(usuarioId);
+		Lancamento lancamento = lancamentoRepository.findByIdAndContaId(lancamentoId, contaId)
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Lançamento não encontrado."));
+		if (lancamento.getTipo() != TipoLancamento.DEBITO) {
+			throw new CategoriaNaoEditavelException();
+		}
+		lancamento.setCategoria(categoria);
+		lancamento.setCategoriaOrigem(CategoriaOrigem.USUARIO);
+		lancamento.setAtualizadoEm(OffsetDateTime.now(clock));
+		return paraItem(lancamento);
 	}
 
 	/**
