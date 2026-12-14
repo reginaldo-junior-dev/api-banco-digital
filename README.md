@@ -1,5 +1,28 @@
 # Nexo Bank
 
+## Demonstração pública
+
+**Swagger:** https://nexo-banco-api.onrender.com/swagger-ui.html
+
+| Usuário | E-mail | Senha | Saldo inicial |
+|---|---|---|---|
+| Ana Demo | `ana@demo.nexobank.dev` | `demo12345` | R$ 5.000,00 |
+| Bruno Demo | `bruno@demo.nexobank.dev` | `demo12345` | R$ 1.000,00 |
+
+**Roteiro de teste (5 passos):**
+
+1. **Login com a Ana:** `POST /api/v1/auth/login` com `{ "email": "ana@demo.nexobank.dev", "senha": "demo12345" }` e copie o `token`.
+2. **Authorize:** clique no botão **Authorize** e cole o token (sem a palavra "Bearer").
+3. **Consulte a chave do Bruno:** `GET /api/v1/chaves-pix/consulta/bruno@demo.nexobank.dev`.
+4. **Pix de R$ 50:** `POST /api/v1/transferencias/pix` com um UUID qualquer no campo `Idempotency-Key` e `{ "chaveDestino": "bruno@demo.nexobank.dev", "valor": 50.00, "descricao": "Almoço" }`.
+5. **Veja o extrato:** `GET /api/v1/contas/me/extrato` (em até 1 minuto o Pix aparece com a categoria `ALIMENTACAO`).
+
+> Hospedado em plano gratuito: a primeira requisição pode levar até 1 minuto enquanto o servidor acorda. Na demonstração, a IA e o envio de e-mails estão desativados. Para ver tudo funcionando, rode localmente com Docker.
+
+Os saldos da Ana e do Bruno voltam aos valores iniciais todo dia às 04:00 (horário de Brasília). Como o deploy foi feito: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+---
+
 API REST de um banco digital simulado. O usuário se cadastra, recebe uma conta, faz depósitos e saques simulados, cadastra chaves Pix, transfere via Pix e consulta o extrato e um resumo mensal. Cada transação gera um evento no RabbitMQ:
 
 - um serviço separado (**notificacao-worker**) envia um e-mail para cada lado da operação;
@@ -141,10 +164,12 @@ Destaques: 10 Pix simultâneos com saldo para 5 (exatamente 5 sucessos), Pix cru
 
 ```
 api-banco-digital/
+├── render.yaml               Blueprint da demonstração pública na Render
 ├── compose.yaml              infraestrutura local (PostgreSQL, RabbitMQ, Mailpit e os 2 serviços)
 ├── .env.example              variáveis de ambiente (copie para .env)
 ├── docs/
 │   ├── ESPECIFICACAO.md      especificação e registro de decisões
+│   ├── DEPLOY.md             passo a passo do deploy (Render, Neon, CloudAMQP)
 │   └── diagramas/            arquitetura e sequência do Pix (imagens)
 ├── banco-api/                API REST (porta 8080)
 │   └── src/main/java/br/com/nexobank/api/
