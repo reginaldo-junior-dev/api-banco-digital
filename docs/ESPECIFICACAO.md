@@ -656,6 +656,16 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | Pix: antes do lock, a busca da chave e a checagem de própria conta leem só os ids das contas (projeções), para saldo, status e limite diário serem sempre lidos depois do `FOR UPDATE` (Fase 3) |
 | 2026-12-14 | Pix: janela noturna das 20:00:00 às 05:59:59 de São Paulo (às 06:00 o limite noturno não vale mais) (Fase 3) |
 | 2026-12-14 | Pix: limite diário = soma dos lançamentos `PIX_ENVIADO` da origem no dia civil de São Paulo + o valor atual; recusa quando passar de R$ 10.000,00. Os limites aceitam o valor exato (5.000,00, 1.000,00 e 10.000,00) (Fase 3) |
+| 2026-12-14 | Retry dos consumers = 1 execução + 3 retentativas, esperando 1s, 2s e 4s (4 execuções no total); depois, rejeição sem requeue para a DLQ (Fase 4) |
+| 2026-12-14 | Conversor das mensagens: `JacksonJsonMessageConverter` (Jackson 3) no lugar do `Jackson2JsonMessageConverter`, que é legado no Spring AMQP 4. O worker converte pelo tipo do parâmetro do listener (não depende do nome de classe da banco-api) (Fase 4) |
+| 2026-12-14 | Remetente dos e-mails fixo no código: `Nexo Bank <nao-responda@nexobank.dev>` (Fase 4) |
+| 2026-12-14 | DLQ: cada fila usa `x-dead-letter-exchange = banco.eventos.dlx` e `x-dead-letter-routing-key = <nome da fila>`; cada DLQ está ligada ao DLX por essa routing key (Fase 4) |
+| 2026-12-14 | `OutboxPublisher`: publica os pendentes em ordem e, na primeira falha (erro, nack ou 5s sem confirmação), incrementa `tentativas` daquele evento e encerra o ciclo. O payload da outbox é publicado como está, com `messageId = eventoId` (Fase 4) |
+| 2026-12-14 | Evento: `titularNome` = nome completo; `ocorridoEm` = `criada_em` da transação. Worker: `consumidor = notificacao`; numa retentativa, pula os lançamentos que já têm notificação gravada (Fase 4) |
+| 2026-12-14 | E-mail em texto puro: assuntos da tabela 8.5 com valores em `R$ 1.234,56`; corpo com valor, data/hora de São Paulo (`dd/MM/yyyy HH:mm`), descrição (se houver) e saldo após a operação (Fase 4) |
+| 2026-12-14 | Limpeza das chaves de idempotência: `@Scheduled(cron = "0 0 * * * *")` (a cada hora cheia), apagando as com mais de 24h pelo `Clock` (Fase 4) |
+| 2026-12-14 | No worker, o consumidor de mensagens fica no subpacote `listener` (o "controller" das mensagens) (Fase 4) |
+| 2026-12-14 | Botão "Authorize" (Bearer) do Swagger antecipado da Fase 6, para permitir testes manuais pelo Swagger. As descrições e os exemplos dos endpoints continuam na Fase 6 (Fase 4) |
 
 ---
 
