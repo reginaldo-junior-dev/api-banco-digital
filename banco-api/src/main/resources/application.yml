@@ -20,6 +20,13 @@ spring:
       # Desligado até a Fase 5 (categorização com IA).
       chat: none
 
+nexo:
+  jwt:
+    secret: ${JWT_SECRET:}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
+
 management:
   endpoints:
     web:
