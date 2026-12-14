@@ -652,6 +652,10 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | Lançamento nasce com `atualizado_em = criado_em` (coluna NOT NULL), para o cache do resumo (seção 8.4) perceber novas movimentações (Fase 2) |
 | 2026-12-14 | Bean `Clock` com precisão de microssegundos (a mesma do `timestamptz`), para o horário de uma resposta ser igual ao gravado no banco (Fase 2) |
 | 2026-12-14 | Idempotência serializada por `pg_advisory_xact_lock` em (usuário + chave), pego antes de consultar a chave: requisições simultâneas com a mesma chave recebem exatamente a mesma resposta. Antes, num saque concorrente, a segunda podia receber `SALDO_INSUFICIENTE` em vez da resposta repetida. A falha na PK + releitura continua como rede de segurança (seção 7.2) (Fase 2) |
+| 2026-12-14 | Pix: "ordem crescente de id" compara os UUIDs como texto hexadecimal (mesma ordem do tipo `uuid` do Postgres), não pelo `UUID.compareTo` do Java (Fase 3) |
+| 2026-12-14 | Pix: antes do lock, a busca da chave e a checagem de própria conta leem só os ids das contas (projeções), para saldo, status e limite diário serem sempre lidos depois do `FOR UPDATE` (Fase 3) |
+| 2026-12-14 | Pix: janela noturna das 20:00:00 às 05:59:59 de São Paulo (às 06:00 o limite noturno não vale mais) (Fase 3) |
+| 2026-12-14 | Pix: limite diário = soma dos lançamentos `PIX_ENVIADO` da origem no dia civil de São Paulo + o valor atual; recusa quando passar de R$ 10.000,00. Os limites aceitam o valor exato (5.000,00, 1.000,00 e 10.000,00) (Fase 3) |
 
 ---
 
