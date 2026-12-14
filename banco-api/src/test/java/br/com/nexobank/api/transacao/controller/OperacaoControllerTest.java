@@ -150,6 +150,16 @@ class OperacaoControllerTest extends IntegrationTest {
 	}
 
 	@Test
+	void valorSemCasasDecimaisVoltaComDuasCasas() throws Exception {
+		Cliente cliente = novoCliente("Wilma Casas");
+
+		String resposta = depositar(cliente, "150").andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(resposta).contains("\"valor\":150.00").contains("\"saldoAtual\":150.00");
+	}
+
+	@Test
 	void valorZeroOuNegativoRetorna400() throws Exception {
 		Cliente cliente = novoCliente("Vera Lopes");
 
