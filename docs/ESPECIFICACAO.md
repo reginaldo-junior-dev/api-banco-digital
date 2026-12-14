@@ -681,6 +681,11 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | O bloqueio pelo admin lê a conta com `FOR UPDATE`, para não sobrescrever um saldo alterado por uma operação simultânea (Fase 6) |
 | 2026-12-14 | No Swagger, cadastro e login aparecem sem exigência de token; os DTOs de requisição trazem exemplos realistas (Fase 6) |
 | 2026-12-14 | Diagramas em imagem (`docs/diagramas/arquitetura.jpeg` e `sequencia-pix.png`), exibidos no README, no lugar do Mermaid em `.md` (Fase 6) |
+| 2026-12-14 | Planos gratuitos conferidos antes da Fase 7: Render Free, Neon Free e CloudAMQP Little Lemur continuam disponíveis (Fase 7) |
+| 2026-12-14 | `DEMO_SENHA` = `demo12345`, publicada no README; serviços `nexo-banco-api` e `nexo-notificacao-worker` (link `https://nexo-banco-api.onrender.com/swagger-ui.html`); deploy com `autoDeployTrigger: checksPass` (só com a CI verde) (Fase 7) |
+| 2026-12-14 | Perfil prod: `server.port=${PORT}` (porta da Render); `DATABASE_URL` em JDBC com `user`, `password` e `sslmode=require` na própria URL; `spring.rabbitmq.addresses=${RABBITMQ_URL}` (`amqps://`); health de e-mail desligado no worker (sem SMTP) (Fase 7) |
+| 2026-12-14 | Usuários demo com CPFs fixos e válidos (`628.809.199-59` e `104.808.001-38`), criados pelos services normais (cadastro → depósito do saldo inicial com a descrição "Saldo inicial da demonstração" → chave EMAIL), cada passo idempotente. Uma falha num usuário só gera aviso no log. Com o demo habilitado, `DEMO_SENHA` é obrigatória (Fase 7) |
+| 2026-12-14 | Reset diário: `@Scheduled(cron = "0 0 4 * * *", zone = "America/Sao_Paulo")`; ajuste interno com lock, sem limites de operação e sem checar o status da conta; diferença zero não gera lançamento (Fase 7) |
 
 ---
 
