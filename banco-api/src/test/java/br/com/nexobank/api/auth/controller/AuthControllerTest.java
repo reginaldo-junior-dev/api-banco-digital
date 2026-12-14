@@ -6,7 +6,7 @@ import static br.com.nexobank.api.DadosTeste.emailUnico;
 import static br.com.nexobank.api.DadosTeste.loginJson;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,8 +15,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,24 +29,38 @@ import com.auth0.jwt.interfaces.DecodedJWT;
 import com.jayway.jsonpath.JsonPath;
 
 import br.com.nexobank.api.IntegrationTest;
+import br.com.nexobank.api.conta.model.Conta;
+import br.com.nexobank.api.conta.model.StatusConta;
+import br.com.nexobank.api.conta.repository.ContaRepository;
 
 class AuthControllerTest extends IntegrationTest {
 
 	private static final String SENHA = "senha1234";
 
+	@Autowired
+	private ContaRepository contaRepository;
+
 	@Test
-	void cadastroComSucessoNormalizaEmailECpfSemConta() throws Exception {
+	void cadastroComSucessoNormalizaEmailECpfECriaConta() throws Exception {
 		String cpf = cpfValido();
 		String cpfComMascara = cpf.substring(0, 3) + "." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-"
 				+ cpf.substring(9);
 		String email = emailUnico();
 
-		cadastrar(cadastroJson("Maria Silva", cpfComMascara, email.toUpperCase(), SENHA))
+		String resposta = cadastrar(cadastroJson("Maria Silva", cpfComMascara, email.toUpperCase(), SENHA))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.usuarioId").isNotEmpty())
 				.andExpect(jsonPath("$.nome").value("Maria Silva"))
 				.andExpect(jsonPath("$.email").value(email))
-				.andExpect(jsonPath("$.conta").value(nullValue()));
+				.andExpect(jsonPath("$.conta.agencia").value("0001"))
+				.andExpect(jsonPath("$.conta.numero").value(matchesPattern("\\d{8}")))
+				.andReturn().getResponse().getContentAsString();
+
+		UUID usuarioId = UUID.fromString(JsonPath.read(resposta, "$.usuarioId"));
+		Conta conta = contaRepository.findByUsuarioId(usuarioId).orElseThrow();
+		assertThat(conta.getStatus()).isEqualTo(StatusConta.ATIVA);
+		assertThat(conta.getSaldo()).isEqualByComparingTo("0.00");
+		assertThat(conta.getMotivoBloqueio()).isNull();
 	}
 
 	@Test

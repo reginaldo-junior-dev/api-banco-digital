@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.nexobank.api.auth.dto.CadastroRequest;
 import br.com.nexobank.api.auth.dto.CadastroResponse;
+import br.com.nexobank.api.auth.dto.CadastroResponse.ContaResumo;
 import br.com.nexobank.api.auth.dto.LoginRequest;
 import br.com.nexobank.api.auth.dto.TokenResponse;
 import br.com.nexobank.api.auth.service.AuthService;
 import br.com.nexobank.api.auth.service.JwtService.TokenGerado;
 import br.com.nexobank.api.usuario.model.Usuario;
 import br.com.nexobank.api.usuario.service.UsuarioService;
+import br.com.nexobank.api.usuario.service.UsuarioService.Cadastro;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -35,8 +37,10 @@ public class AuthController {
 	@PostMapping("/cadastro")
 	@ResponseStatus(HttpStatus.CREATED)
 	public CadastroResponse cadastrar(@Valid @RequestBody CadastroRequest request) {
-		Usuario usuario = usuarioService.cadastrar(request.nome(), request.cpf(), request.email(), request.senha());
-		return new CadastroResponse(usuario.getId(), usuario.getNome(), usuario.getEmail(), null);
+		Cadastro cadastro = usuarioService.cadastrar(request.nome(), request.cpf(), request.email(), request.senha());
+		Usuario usuario = cadastro.usuario();
+		return new CadastroResponse(usuario.getId(), usuario.getNome(), usuario.getEmail(),
+				new ContaResumo(cadastro.conta().getAgencia(), cadastro.conta().getNumero()));
 	}
 
 	@PostMapping("/login")

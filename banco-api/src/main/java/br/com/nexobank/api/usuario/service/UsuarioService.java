@@ -9,6 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.nexobank.api.conta.model.Conta;
+import br.com.nexobank.api.conta.service.ContaService;
 import br.com.nexobank.api.shared.util.CpfValidator;
 import br.com.nexobank.api.usuario.exception.CpfJaCadastradoException;
 import br.com.nexobank.api.usuario.exception.EmailJaCadastradoException;
@@ -20,17 +22,21 @@ import br.com.nexobank.api.usuario.repository.UsuarioRepository;
 public class UsuarioService {
 
 	private final UsuarioRepository usuarioRepository;
+	private final ContaService contaService;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
 
-	public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, Clock clock) {
+	public UsuarioService(UsuarioRepository usuarioRepository, ContaService contaService,
+			PasswordEncoder passwordEncoder, Clock clock) {
 		this.usuarioRepository = usuarioRepository;
+		this.contaService = contaService;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
 	}
 
+	/** Cria o usuário (perfil CLIENTE) e a conta ATIVA com saldo 0, na mesma transação. */
 	@Transactional
-	public Usuario cadastrar(String nome, String cpf, String email, String senha) {
+	public Cadastro cadastrar(String nome, String cpf, String email, String senha) {
 		String emailNormalizado = normalizarEmail(email);
 		String cpfNormalizado = CpfValidator.normalizar(cpf);
 
@@ -41,7 +47,8 @@ public class UsuarioService {
 			throw new CpfJaCadastradoException();
 		}
 
-		return salvar(nome.trim(), cpfNormalizado, emailNormalizado, senha, Perfil.CLIENTE);
+		Usuario usuario = salvar(nome.trim(), cpfNormalizado, emailNormalizado, senha, Perfil.CLIENTE);
+		return new Cadastro(usuario, contaService.abrirConta(usuario));
 	}
 
 	@Transactional
@@ -65,6 +72,9 @@ public class UsuarioService {
 		usuario.setPerfil(perfil);
 		usuario.setCriadoEm(OffsetDateTime.now(clock));
 		return usuarioRepository.save(usuario);
+	}
+
+	public record Cadastro(Usuario usuario, Conta conta) {
 	}
 
 }
