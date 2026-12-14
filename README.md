@@ -26,18 +26,11 @@ Não há front-end: a API é usada pelo Swagger UI.
 
 ## Arquitetura
 
-```
-Cliente ──HTTPS──▶ banco-api ──(mesma transação)──▶ PostgreSQL (banco) + outbox_evento
-                       │
-                       └─ OutboxPublisher ──▶ RabbitMQ (banco.eventos)
-                                                 ├─▶ notificacao.transacao-concluida ──▶ notificacao-worker ──▶ Mailpit
-                                                 └─▶ categorizacao.transacao-concluida ──▶ banco-api (categorização)
-```
+![Arquitetura do Nexo Bank](docs/diagramas/arquitetura.jpeg)
 
-Diagramas completos (Mermaid):
+### Do Pix ao e-mail
 
-- [Arquitetura](docs/diagramas/arquitetura.md)
-- [Sequência do Pix até o e-mail](docs/diagramas/sequencia-pix.md)
+![Sequência do Pix até o e-mail](docs/diagramas/sequencia-pix.png)
 
 ## Como rodar do zero
 
@@ -152,7 +145,7 @@ api-banco-digital/
 ├── .env.example              variáveis de ambiente (copie para .env)
 ├── docs/
 │   ├── ESPECIFICACAO.md      especificação e registro de decisões
-│   └── diagramas/            arquitetura e sequência do Pix (Mermaid)
+│   └── diagramas/            arquitetura e sequência do Pix (imagens)
 ├── banco-api/                API REST (porta 8080)
 │   └── src/main/java/br/com/nexobank/api/
 │       ├── config/           Security, RabbitMQ, OpenAPI, IA, Clock
