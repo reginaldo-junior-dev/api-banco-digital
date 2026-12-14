@@ -395,7 +395,8 @@ O admin é criado na inicialização a partir das variáveis `ADMIN_EMAIL` e `AD
   2. Se existir com o mesmo `hash_requisicao`, devolve o `status_http` e o `corpo_resposta` gravados, **sem executar nada**.
   3. Se existir com hash diferente → 422 `IDEMPOTENCY_KEY_REUTILIZADA`.
   4. Se não existir, executa a operação e grava a chave **na mesma transação** da operação. Grava apenas respostas de sucesso (2xx). Erros não são gravados, então o cliente pode tentar de novo com a mesma chave.
-- Duas requisições simultâneas com a mesma chave: a segunda falha na PK ao gravar. Trate isso relendo a chave e devolvendo a resposta gravada.
+- Requisições simultâneas com a mesma chave: no início da transação, **antes de consultar a chave**, a aplicação pega um lock consultivo do Postgres (`pg_advisory_xact_lock`) para (usuário + chave). As requisições com a mesma chave ficam em fila: a primeira executa e grava, e as seguintes encontram a chave e devolvem **exatamente a mesma resposta** (mesmo status e mesmo corpo), sem executar nada. O lock é liberado automaticamente no commit ou rollback.
+- Rede de segurança: se, mesmo assim, a gravação falhar na PK, a transação (incluindo a operação) é desfeita, e a chave é relida para devolver a resposta gravada.
 - Chaves com mais de 24h são apagadas por um job `@Scheduled` que roda a cada 1 hora.
 
 ### 7.3 Transactional Outbox
@@ -641,6 +642,16 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | Na Fase 1 a resposta do cadastro traz `conta: null`; a Fase 2 passa a preenchê-la (Fase 1) |
 | 2026-12-14 | Pacotes reorganizados em subpacotes por tipo dentro de cada funcionalidade (`controller`, `service`, `repository`, `model`, `dto`, `exception`, só os que tiverem arquivos); `shared/` com `exception`, `idempotencia`, `outbox` e `util`; `config/` sem subpacotes, recebendo as classes `@ConfigurationProperties` e o filtro JWT; validadores em `shared/util`; inicializador do admin em `usuario/service` (seção 3) (Fase 1) |
 | 2026-12-14 | Rota /error liberada na SecurityConfig para que erros não tratados não virem 401 (Fase 1) |
+| 2026-12-14 | Extrato: datas inclusivas em São Paulo; padrão de hoje−29 até hoje (30 dias); máximo de 90 dias contando as duas pontas; com só `fim`, `inicio = fim−29`; com só `inicio`, `fim = min(inicio+29, hoje)`; `inicio > fim` → 400 `DADOS_INVALIDOS` (Fase 2) |
+| 2026-12-14 | Máscara do titular ignora as partículas de, da, do, dos, das, e ("Maria da Silva Souza" → "Maria S. S.") (Fase 2) |
+| 2026-12-14 | Chave Pix CPF, EMAIL ou ALEATORIA enviada com `valor` → 400 `DADOS_INVALIDOS` (Fase 2) |
+| 2026-12-14 | Paginação com `size` fora de 1–100 ou `page < 0` → 400 `DADOS_INVALIDOS` (Fase 2) |
+| 2026-12-14 | Ordem das validações: depósito = limite → lock → conta bloqueada; saque = limite → lock → conta bloqueada → saldo; chave Pix = formato → lock da conta → limite de 5 → duplicada (Fase 2) |
+| 2026-12-14 | Hash da idempotência = SHA-256 de método + caminho + corpo, sendo o corpo o DTO serializado de novo em JSON; a resposta repetida vem do `jsonb` gravado (a ordem das chaves pode mudar) (Fase 2) |
+| 2026-12-14 | Usuário sem conta (criado antes da Fase 2) recebe 404 `RECURSO_NAO_ENCONTRADO` nas rotas de conta; não há migração de dados (Fase 2) |
+| 2026-12-14 | Lançamento nasce com `atualizado_em = criado_em` (coluna NOT NULL), para o cache do resumo (seção 8.4) perceber novas movimentações (Fase 2) |
+| 2026-12-14 | Bean `Clock` com precisão de microssegundos (a mesma do `timestamptz`), para o horário de uma resposta ser igual ao gravado no banco (Fase 2) |
+| 2026-12-14 | Idempotência serializada por `pg_advisory_xact_lock` em (usuário + chave), pego antes de consultar a chave: requisições simultâneas com a mesma chave recebem exatamente a mesma resposta. Antes, num saque concorrente, a segunda podia receber `SALDO_INSUFICIENTE` em vez da resposta repetida. A falha na PK + releitura continua como rede de segurança (seção 7.2) (Fase 2) |
 
 ---
 
