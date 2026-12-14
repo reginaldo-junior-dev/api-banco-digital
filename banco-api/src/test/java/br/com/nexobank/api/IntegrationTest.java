@@ -31,7 +31,9 @@ import com.jayway.jsonpath.JsonPath;
 @TestPropertySource(properties = {
 		"nexo.jwt.secret=" + IntegrationTest.JWT_SECRET,
 		"nexo.admin.email=" + IntegrationTest.ADMIN_EMAIL,
-		"nexo.admin.senha=" + IntegrationTest.ADMIN_SENHA
+		"nexo.admin.senha=" + IntegrationTest.ADMIN_SENHA,
+		// O demo continua desligado nos testes; a senha só é usada quando o DemoService é chamado diretamente.
+		"nexo.demo.senha=demo12345"
 })
 public abstract class IntegrationTest {
 

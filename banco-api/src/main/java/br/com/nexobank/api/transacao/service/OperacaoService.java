@@ -2,6 +2,7 @@ package br.com.nexobank.api.transacao.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -74,6 +75,34 @@ public class OperacaoService {
 				TipoMovimento.SAQUE);
 		registro.publicarConclusao(transacao, List.of(debito));
 		return registro.resposta(transacao, conta);
+	}
+
+	/**
+	 * Ajuste interno (uso do sistema, nunca exposto na API): leva o saldo da conta ao valor-alvo com um depósito ou
+	 * saque de ajuste. Não aplica limites de operação nem checa o status da conta. Grava lançamento e evento na
+	 * outbox como uma operação normal. Sem diferença, não faz nada.
+	 */
+	@Transactional
+	public Optional<TransacaoResponse> ajustarSaldo(UUID usuarioId, BigDecimal saldoAlvo, String descricao) {
+		Conta conta = contaService.buscarDoUsuarioComLock(usuarioId);
+		BigDecimal diferenca = saldoAlvo.subtract(conta.getSaldo());
+		if (diferenca.signum() == 0) {
+			return Optional.empty();
+		}
+
+		conta.setSaldo(saldoAlvo);
+		Transacao transacao;
+		Lancamento lancamento;
+		if (diferenca.signum() > 0) {
+			transacao = registro.novaTransacao(NaturezaTransacao.DEPOSITO, diferenca, descricao, null, conta);
+			lancamento = registro.registrarLancamento(transacao, conta, TipoLancamento.CREDITO,
+					TipoMovimento.DEPOSITO);
+		} else {
+			transacao = registro.novaTransacao(NaturezaTransacao.SAQUE, diferenca.negate(), descricao, conta, null);
+			lancamento = registro.registrarLancamento(transacao, conta, TipoLancamento.DEBITO, TipoMovimento.SAQUE);
+		}
+		registro.publicarConclusao(transacao, List.of(lancamento));
+		return Optional.of(registro.resposta(transacao, conta));
 	}
 
 }

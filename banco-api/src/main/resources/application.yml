@@ -40,6 +40,10 @@ spring:
           model: claude-haiku-4-5
 
 nexo:
+  demo:
+    # Usuários de demonstração e reset diário: só no perfil prod (seção 16.3).
+    habilitado: false
+    senha: ${DEMO_SENHA:}
   ia:
     habilitada: ${NEXO_IA_HABILITADA:false}
     # Com habilitada=true, a chave é obrigatória (a aplicação não sobe sem ela).
