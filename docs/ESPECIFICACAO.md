@@ -666,6 +666,16 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | Limpeza das chaves de idempotência: `@Scheduled(cron = "0 0 * * * *")` (a cada hora cheia), apagando as com mais de 24h pelo `Clock` (Fase 4) |
 | 2026-12-14 | No worker, o consumidor de mensagens fica no subpacote `listener` (o "controller" das mensagens) (Fase 4) |
 | 2026-12-14 | Botão "Authorize" (Bearer) do Swagger antecipado da Fase 6, para permitir testes manuais pelo Swagger. As descrições e os exemplos dos endpoints continuam na Fase 6 (Fase 4) |
+| 2026-12-14 | Resumo sem o parâmetro `mes` usa o mês atual de São Paulo; formato `AAAA-MM` (inválido → 400) (Fase 5) |
+| 2026-12-14 | Resposta da IA fora das 10 categorias → OUTROS com origem IA. Origem REGRA só quando a IA dá erro ou timeout e o `CategorizadorPorRegra` é usado. A resposta é normalizada antes de comparar (sem acento, maiúsculas, sem pontuação: "Alimentação." → ALIMENTACAO) (Fase 5) |
+| 2026-12-14 | Análise da IA vazia ou com mais de 600 caracteres → texto por template, com `analiseGeradaPorIa = false` (Fase 5) |
+| 2026-12-14 | O template do resumo usa o nome amigável da categoria ("Alimentação"); o JSON continua com o código. Com saídas categorizadas: "Em MM/AAAA você recebeu R$ X e gastou R$ Y. Sua maior categoria de gasto foi Z (N%)."; sem elas, só a primeira frase (Fase 5) |
+| 2026-12-14 | IA ligada/desligada: o starter Anthropic fica sempre ativo (`claude-haiku-4-5`), com a chave `${ANTHROPIC_API_KEY:nao-configurada}` (marcador sem uso quando a IA está desligada). `nexo.ia.habilitada=true` com a chave vazia → a aplicação não sobe (Fase 5) |
+| 2026-12-14 | Timeout de 10s nas chamadas à IA (categorização e análise do resumo), via `CompletableFuture`. O consumer decide as categorias (e chama a IA) fora da transação do banco e depois grava tudo numa transação curta (Fase 5) |
+| 2026-12-14 | Consumer de categorização lê o lançamento com `FOR UPDATE` antes de checar a origem USUARIO, para um PATCH simultâneo do usuário nunca ser sobrescrito; cada categorização atualiza `atualizado_em` (Fase 5) |
+| 2026-12-14 | PATCH de categoria: RECEITA, SAQUE ou valor desconhecido → 400 `DADOS_INVALIDOS`; saque (DEBITO) pode ser recategorizado (Fase 5) |
+| 2026-12-14 | Resumo: `saidasPorCategoria` ordenada pelo total (maior primeiro; empate pelo nome); `percentual` com `HALF_UP`; mês sem lançamentos não grava cache; cache reaproveitado quando `gerado_em > max(atualizado_em)` (Fase 5) |
+| 2026-12-14 | `CategorizadorPorRegra`: compara palavras inteiras, ignorando maiúsculas e acentos; categorias testadas em ordem fixa (a primeira com palavra conhecida vence) (Fase 5) |
 
 ---
 
