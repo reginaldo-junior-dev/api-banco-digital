@@ -680,6 +680,7 @@ Preenchido apenas pelo Reginaldo ou com a aprovação dele.
 | 2026-12-14 | `PATCH /admin/contas/{id}/bloqueio`: `bloqueada` obrigatório; para bloquear, `motivo` obrigatório e não vazio (até 200 caracteres); ao desbloquear, o motivo enviado é ignorado e gravado como nulo; resposta igual ao item da listagem (Fase 6) |
 | 2026-12-14 | O bloqueio pelo admin lê a conta com `FOR UPDATE`, para não sobrescrever um saldo alterado por uma operação simultânea (Fase 6) |
 | 2026-12-14 | No Swagger, cadastro e login aparecem sem exigência de token; os DTOs de requisição trazem exemplos realistas (Fase 6) |
+| 2026-12-14 | Diagramas em imagem (`docs/diagramas/arquitetura.jpeg` e `sequencia-pix.png`), exibidos no README, no lugar do Mermaid em `.md` (Fase 6) |
 
 ---
 
