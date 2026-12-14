@@ -1,6 +1,7 @@
 package br.com.nexobank.api.transacao.service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import br.com.nexobank.api.transacao.dto.TransacaoResponse;
 import br.com.nexobank.api.transacao.exception.ContaBloqueadaException;
 import br.com.nexobank.api.transacao.exception.LimitePorOperacaoExcedidoException;
 import br.com.nexobank.api.transacao.exception.SaldoInsuficienteException;
+import br.com.nexobank.api.transacao.model.Lancamento;
 import br.com.nexobank.api.transacao.model.NaturezaTransacao;
 import br.com.nexobank.api.transacao.model.TipoLancamento;
 import br.com.nexobank.api.transacao.model.TipoMovimento;
@@ -47,7 +49,9 @@ public class OperacaoService {
 
 		conta.setSaldo(conta.getSaldo().add(valor));
 		Transacao transacao = registro.novaTransacao(NaturezaTransacao.DEPOSITO, valor, descricao, null, conta);
-		registro.registrarLancamento(transacao, conta, TipoLancamento.CREDITO, TipoMovimento.DEPOSITO);
+		Lancamento credito = registro.registrarLancamento(transacao, conta, TipoLancamento.CREDITO,
+				TipoMovimento.DEPOSITO);
+		registro.publicarConclusao(transacao, List.of(credito));
 		return registro.resposta(transacao, conta);
 	}
 
@@ -66,7 +70,9 @@ public class OperacaoService {
 
 		conta.setSaldo(conta.getSaldo().subtract(valor));
 		Transacao transacao = registro.novaTransacao(NaturezaTransacao.SAQUE, valor, null, conta, null);
-		registro.registrarLancamento(transacao, conta, TipoLancamento.DEBITO, TipoMovimento.SAQUE);
+		Lancamento debito = registro.registrarLancamento(transacao, conta, TipoLancamento.DEBITO,
+				TipoMovimento.SAQUE);
+		registro.publicarConclusao(transacao, List.of(debito));
 		return registro.resposta(transacao, conta);
 	}
 

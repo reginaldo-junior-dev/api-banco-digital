@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ import br.com.nexobank.api.transacao.exception.LimiteNoturnoExcedidoException;
 import br.com.nexobank.api.transacao.exception.LimitePorOperacaoExcedidoException;
 import br.com.nexobank.api.transacao.exception.SaldoInsuficienteException;
 import br.com.nexobank.api.transacao.exception.TransferenciaParaPropriaContaException;
+import br.com.nexobank.api.transacao.model.Lancamento;
 import br.com.nexobank.api.transacao.model.NaturezaTransacao;
 import br.com.nexobank.api.transacao.model.TipoLancamento;
 import br.com.nexobank.api.transacao.model.TipoMovimento;
@@ -97,8 +99,11 @@ public class PixService {
 		origem.setSaldo(origem.getSaldo().subtract(valor));
 		destino.setSaldo(destino.getSaldo().add(valor));
 		Transacao transacao = registro.novaTransacao(NaturezaTransacao.PIX, valor, descricao, origem, destino);
-		registro.registrarLancamento(transacao, origem, TipoLancamento.DEBITO, TipoMovimento.PIX_ENVIADO);
-		registro.registrarLancamento(transacao, destino, TipoLancamento.CREDITO, TipoMovimento.PIX_RECEBIDO);
+		Lancamento enviado = registro.registrarLancamento(transacao, origem, TipoLancamento.DEBITO,
+				TipoMovimento.PIX_ENVIADO);
+		Lancamento recebido = registro.registrarLancamento(transacao, destino, TipoLancamento.CREDITO,
+				TipoMovimento.PIX_RECEBIDO);
+		registro.publicarConclusao(transacao, List.of(enviado, recebido));
 		return registro.resposta(transacao, origem);
 	}
 
